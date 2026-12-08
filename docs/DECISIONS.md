@@ -633,3 +633,21 @@ answer is a real answer about the visitor's own section.
 actually returns, which constrains how the transcripts are written. `demo.test.ts` fails on any
 unresolved placeholder, which is what keeps that constraint honest. The three scenarios are
 therefore also the acceptance tests for the whole tool loop.
+
+## ADR-025 — Phones get a notice instead of the app
+
+**Context.** The layout is a full-width 3D view beside a fixed control panel. On a phone the panel
+takes most of the width, the view shrinks to a strip, and the particle field asks a phone GPU for
+work sized for a desktop. Links shared on social media are opened on phones more often than not.
+
+**Decision.** On a phone, `src/desktopGate` renders a notice in place of the app: a blurred
+screenshot behind a dialog that explains why, offers to copy the link for later and points to the
+repository. The app is not mounted behind it, so no weights, atlas or WebGL context are loaded. A
+phone is a phone user agent, or a coarse pointer (or the `mobile` client hint) on a screen whose
+short side is under 600 CSS px; tablets pass, and a narrow desktop window never sees the notice.
+"Continue on this phone anyway" mounts the app and is remembered for the session; `?desktop=1`
+skips the notice outright.
+
+**Consequences.** A phone visitor who continues gets the same cramped layout as before; making it
+work on a phone is a separate piece of design work, not a CSS fix. The entry bundle grows by about
+1.4 kB gzipped. `tests/e2e/desktopGate.spec.ts` pins the behaviour on an emulated phone and tablet.
